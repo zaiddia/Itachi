@@ -195,8 +195,14 @@ public static partial class Spanish
     static readonly Regex Polite = new(@"^(?:por favor|porfa(?:vor)?|oye|bueno|hola|mira|che|entonces|ahora|quise decir|queria decir|me referia a|me refiero a|digo|(?:me )?(?:puedes|podes|podrias|puede|podria)|quiero que(?: me)?|necesito que(?: me)?)[ ,]+(?=\S)", O), Trailing = new(@"[ ,]+(?:por favor|porfa(?:vor)?|gracias|ya mismo|ahora mismo|ahorita|de una)$", O);
     static readonly Regex Known = new(@"^(?:hablar|continuar|ver mi|hacer)", O);
 
+    // One request is read several times on its way: as a command, as several, as a question. The work is done once.
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _seen = new();
     /// <summary>The sentence as the English command it asks for, or unchanged when it is none.</summary>
     public static string Canon(string said)
+    {
+        if (_seen.TryGetValue(said, out var known)) return known; var c = Work(said); if (_seen.Count > 100) _seen.Clear(); if (!c.StartsWith("remind me")) _seen[said] = c; return c;
+    }
+    static string Work(string said)
     {
         var s = said.Normalize().Trim().TrimStart('¿', '¡', ' '); while (s.Length > 0 && s[^1] is '?' or '!' or '.' or ' ' or ',') s = s[..^1]; if (s.Length is 0 or > 220) return said;
         s = Swap(s, Focus, _ => "deep focus mode"); if (Math_(s) is { } sum) return sum; if (Try(s) is { } first) return first;

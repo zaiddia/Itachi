@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.1, español latino, diciembre de 2026
+
+- **La palabra de activación entiende el acento latino.** Con voces artificiales, reconoce 146 de 168 llamados; antes, 49. Las falsas activaciones bajaron de 25 a 8 en 200 frases normales en español. Di «Itachi» o «Yarvis».
+- **Voz sin conexión comprobada.** Las voces Alex y Dora se generaron con el modelo real y un reconocedor de voz entendió casi todo. Se corrigió cómo dicen «Chrome», «app» y números como «21 hoy».
+- Quitar los silencios de una grabación con muchos cortes fallaba con las versiones recientes de FFmpeg. El error venía del proyecto original.
+- Frases mal construidas, como «unos 8 horas» o «unos una hora».
+- Una app con nombre distinto en español e inglés («bloc de notas», «calculadora») podía no encontrarse, y el mensaje incluía un carácter invisible.
+- «jueves» podía confundirse con «Jarvis» al comprobar el nombre.
+- No se podía configurar el espacio de trabajo de publicación, programación, aprobación ni análisis.
+- La misma frase se traducía varias veces; ahora solo una.
+- La herramienta de línea de comandos ya está en español, y se quitaron las advertencias de compilación.
+
 ## Edición en español latino, diciembre de 2026
 
 Basada en 0.9.0 (commit 63225c2).

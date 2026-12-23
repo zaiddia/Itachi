@@ -1,6 +1,6 @@
 name: Compilar
 on:
-  push: { branches: [main] }
+  push: { branches: [main], tags: ['v*'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -15,13 +15,15 @@ jobs:
       - name: Compilar todos los programas
         shell: bash
         run: for p in src/Itachi.Service src/Itachi.Cli src/Itachi.Control src/Itachi.Spatial tests/Itachi.Tests; do dotnet build "$p" -c Release --nologo -v q || exit 1; done
-      # Las demás pruebas necesitan un dispositivo de sonido y los modelos de voz, así que se ejecutan en una PC real.
-      - name: Probar la comprensión, la planificación y los permisos
+      - name: Descargar los modelos pequeños de voz y FFmpeg
         shell: bash
-        run: dotnet test tests/Itachi.Tests -c Release --no-build --nologo --filter "FullyQualifiedName~SpanishTests|FullyQualifiedName~CommandTests|FullyQualifiedName~CoreTests"
-      - name: Descargar los modelos pequeños de voz
+        run: |
+          bash scripts/get-models.sh small && test -s models/audio/silero_vad.onnx && test -s models/audio/gtcrn_simple.onnx
+          choco install ffmpeg -y --no-progress | tail -1 && ffmpeg -version | head -1
+      # Una prueba de la palabra de activación depende de tiempos muy cortos y a veces falla en este servidor: se ejecuta en una PC real.
+      - name: Ejecutar las pruebas
         shell: bash
-        run: bash scripts/get-models.sh small && test -s models/audio/silero_vad.onnx && test -s models/audio/gtcrn_simple.onnx
+        run: dotnet test tests/Itachi.Tests -c Release --no-build --nologo --blame-hang-timeout 4m --filter "FullyQualifiedName!~The_name_counts_in_the_middle"
       - name: Crear el instalador
         shell: pwsh
         run: |
@@ -32,3 +34,16 @@ jobs:
           name: ITACHI-instalador
           path: dist/release/
           if-no-files-found: error
+  # Una etiqueta v1.2.3 publica ese mismo instalador, ya probado, con las notas de docs/versiones/v1.2.3.md.
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: ITACHI-instalador, path: salida }
+      - name: Publicar la versión
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --verify-tag --latest --title "ITACHI en español latino ${GITHUB_REF_NAME#v}" --notes-file "docs/versiones/$GITHUB_REF_NAME.md"

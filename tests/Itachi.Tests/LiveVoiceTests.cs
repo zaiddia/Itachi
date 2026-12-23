@@ -58,7 +58,7 @@ public class LiveVoiceTests : IDisposable
         for (int i = 0; i < 5; i++) _mic.Feed(new float[512]); await Until(() => v.State == Talk.Listening && g.Connections == 1, "listening"); _mic.Feed(new float[512]); await Until(() => Sent() == 16, "everything from just before the name on");
     }
 
-    [Theory] [InlineData("जार्विस", true)] [InlineData("जार्विस, क्रोम खोलो", true)] [InlineData("Jarvis Jarvis", true)] [InlineData("जाओ वापस", false)] [InlineData("the Java service", false)]
+    [Theory] [InlineData("जार्विस", true)] [InlineData("जार्विस, क्रोम खोलो", true)] [InlineData("Jarvis Jarvis", true)] [InlineData("जाओ वापस", false)] [InlineData("the Java service", false)] [InlineData("Yarvis, abre Chrome", true)] [InlineData("Oye Jarvis", true)] [InlineData("el jueves viene mi hermano", false)]
     public void The_name_is_recognised_in_both_scripts(string heard, bool called) => Assert.Equal(called, Conversation.Called(heard));
 
     [Fact] public async Task The_microphone_is_opened_once_even_if_two_ask_at_the_same_time()

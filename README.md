@@ -23,9 +23,9 @@ ITACHI planea tu día, recuerda lo que le cuentas, explica temas con imágenes, 
 
 ## Descargar el instalador
 
-GitHub compila esta edición en cada cambio. Entra a [Actions](https://github.com/zaiddia/Itachi/actions/workflows/build.yml) con tu cuenta de GitHub, abre la ejecución más reciente que tenga una marca verde y descarga **ITACHI-instalador**. Dentro del zip están el `.exe` y su huella en `SHA256.txt`.
+Descarga `ITACHI-Setup-….exe` de la [última versión](https://github.com/zaiddia/Itachi/releases/latest) y ejecútalo. Necesita Windows 11 de 64 bits, o Windows 10 versión 2004 o posterior, y no pide permisos de administrador.
 
-El instalador no está firmado, así que Windows puede decir «Windows protegió su PC». Compara la huella con `Get-FileHash` y, si coincide, elige *Más información*, *Ejecutar de todas formas*.
+El instalador no está firmado, así que Windows puede decir «Windows protegió su PC». Compara la huella de `SHA256.txt` con la que da `Get-FileHash` y, si coincide, elige *Más información*, *Ejecutar de todas formas*.
 
 ## Compilarla tú
 
@@ -94,9 +94,8 @@ Tu memoria, tareas y claves se quedan en tu PC. Lo que preguntas llega al servic
 ## Límites conocidos
 
 - La voz natural de Gemini recibe la instrucción de hablar en español latino; el acento exacto lo decide Google.
-- La palabra de activación («Itachi» o «Jarvis») usa un detector entrenado en inglés, así que con acento latino puede fallar más. `Ctrl+Alt+V` siempre funciona.
-- La primera versión de la pantalla (`Itachi.Shell`, que ya no se usa) y la herramienta de línea de comandos siguen en inglés.
-- Las pruebas de los módulos que dependen de Windows todavía esperan los mensajes en inglés.
+- La palabra de activación usa un detector entrenado en inglés, ajustado aquí al acento latino con voces artificiales. Llámalo «Itachi» o «Yarvis»; con la jota española («Jarvis» como en «jarra») no responde. `Ctrl+Alt+V` siempre funciona.
+- La primera versión de la pantalla (`Itachi.Shell`), que ya no se usa, sigue en inglés.
 - También aplican los límites del proyecto original, en [README.en.md](README.en.md).
 
 ## Licencia
