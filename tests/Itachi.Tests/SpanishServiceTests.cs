@@ -1,5 +1,6 @@
 using Itachi.Core;
 using Itachi.Core.Guardian;
+using Itachi.Core.Mind;
 using Itachi.Core.Planning;
 using Itachi.Service;
 
