@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Guardar en ITACHI",
+  "version": "0.1.0",
+  "description": "Guarda la conversación o página que estás viendo en un archivo que ITACHI puede importar. Solo funciona cuando lo presionas.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "action": { "default_title": "Guardar esta página en ITACHI" },
+  "background": { "service_worker": "background.js", "type": "module" }
+}

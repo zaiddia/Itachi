@@ -1,0 +1,34 @@
+name: Compilar
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  compilar:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Compilar todos los programas
+        shell: bash
+        run: for p in src/Itachi.Service src/Itachi.Cli src/Itachi.Control src/Itachi.Spatial tests/Itachi.Tests; do dotnet build "$p" -c Release --nologo -v q || exit 1; done
+      # Las demás pruebas necesitan un dispositivo de sonido y los modelos de voz, así que se ejecutan en una PC real.
+      - name: Probar la comprensión, la planificación y los permisos
+        shell: bash
+        run: dotnet test tests/Itachi.Tests -c Release --no-build --nologo --filter "FullyQualifiedName~SpanishTests|FullyQualifiedName~CommandTests|FullyQualifiedName~CoreTests"
+      - name: Descargar los modelos pequeños de voz
+        shell: bash
+        run: bash scripts/get-models.sh small && test -s models/audio/silero_vad.onnx && test -s models/audio/gtcrn_simple.onnx
+      - name: Crear el instalador
+        shell: pwsh
+        run: |
+          ./scripts/package.ps1
+          Get-ChildItem dist/release/*.exe | ForEach-Object { "$((Get-FileHash $_).Hash)  $($_.Name)" } | Tee-Object dist/release/SHA256.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ITACHI-instalador
+          path: dist/release/
+          if-no-files-found: error

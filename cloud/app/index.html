@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-419">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f11">
+<title>ITACHI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+<main>
+  <p id="state" role="status"></p>
+  <h1 id="lead"></h1>
+  <p id="why"></p>
+  <p id="act"></p>
+  <ol id="next"></ol>
+  <section id="issues" aria-label="Necesita atención"></section>
+  <section id="waiting" aria-label="En espera de la PC"></section>
+</main>
+<form id="say">
+  <label for="text">Agregar una tarea o una nota</label>
+  <div><input id="text" autocomplete="off" enterkeyhint="send" maxlength="300"><button>Agregar</button></div>
+  <fieldset><legend>Tipo</legend><label><input type="radio" name="kind" value="task" checked>Tarea</label><label><input type="radio" name="kind" value="note">Recordar</label></fieldset>
+</form>
+<script type="module" src="app.js"></script>
+</html>
