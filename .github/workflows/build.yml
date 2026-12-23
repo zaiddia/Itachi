@@ -1,8 +1,11 @@
 name: Compilar
 on:
-  push: { branches: [main], tags: ['v*'] }
+  push: { branches: [main], tags: ['v*', 'ITACHI-Setup-*'] }
   pull_request:
+  # El botón «Run workflow»: con una etiqueta, compila ese código y adjunta el instalador a su release. Vacío, solo compila.
   workflow_dispatch:
+    inputs:
+      etiqueta: { description: 'Etiqueta de la release a la que se adjunta el instalador', required: false, default: 'ITACHI-Setup-0.9.1' }
 permissions: { contents: read }
 jobs:
   compilar:
@@ -10,6 +13,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with: { ref: "${{ inputs.etiqueta && format('refs/tags/{0}', inputs.etiqueta) || github.ref }}" }
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
       - name: Compilar todos los programas
@@ -46,9 +50,9 @@ jobs:
           name: ITACHI-instalador
           path: dist/release/
           if-no-files-found: error
-  # Una etiqueta v1.2.3 publica ese mismo instalador, ya probado, con las notas de docs/versiones/v1.2.3.md.
+  # Una etiqueta v1.2.3 o ITACHI-Setup-1.2.3 publica ese mismo instalador, ya probado, con las notas de docs/versiones/v1.2.3.md.
   publicar:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.etiqueta != ''
     needs: compilar
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -57,9 +61,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { name: ITACHI-instalador, path: salida }
       - name: Publicar la versión
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', ETIQUETA: '${{ inputs.etiqueta || github.ref_name }}' }
         run: |
-          titulo="ITACHI en español latino ${GITHUB_REF_NAME#v}"; notas="docs/versiones/$GITHUB_REF_NAME.md"
-          # Si la versión se creó desde la página de GitHub, solo faltan el instalador y las notas.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then gh release edit "$GITHUB_REF_NAME" --title "$titulo" --notes-file "$notas" --latest; gh release upload "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --clobber
-          else gh release create "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --verify-tag --latest --title "$titulo" --notes-file "$notas"; fi
+          version="${ETIQUETA#ITACHI-Setup-}"; version="${version#v}"; titulo="ITACHI en español latino $version"; notas="docs/versiones/v$version.md"
+          test -f "salida/ITACHI-Setup-$version.exe" || { echo "La etiqueta dice $version, pero se compiló: $(ls salida)"; exit 1; }
+          # Si la release se creó desde la página de GitHub, solo faltan el instalador y las notas.
+          if gh release view "$ETIQUETA" >/dev/null 2>&1; then gh release upload "$ETIQUETA" salida/*.exe salida/SHA256.txt --clobber; gh release edit "$ETIQUETA" --title "$titulo" --notes-file "$notas" --latest
+          else gh release create "$ETIQUETA" salida/*.exe salida/SHA256.txt --verify-tag --latest --title "$titulo" --notes-file "$notas"; fi
