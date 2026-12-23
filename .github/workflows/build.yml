@@ -58,4 +58,8 @@ jobs:
         with: { name: ITACHI-instalador, path: salida }
       - name: Publicar la versión
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --verify-tag --latest --title "ITACHI en español latino ${GITHUB_REF_NAME#v}" --notes-file "docs/versiones/$GITHUB_REF_NAME.md"
+        run: |
+          titulo="ITACHI en español latino ${GITHUB_REF_NAME#v}"; notas="docs/versiones/$GITHUB_REF_NAME.md"
+          # Si la versión se creó desde la página de GitHub, solo faltan el instalador y las notas.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then gh release edit "$GITHUB_REF_NAME" --title "$titulo" --notes-file "$notas" --latest; gh release upload "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --clobber
+          else gh release create "$GITHUB_REF_NAME" salida/*.exe salida/SHA256.txt --verify-tag --latest --title "$titulo" --notes-file "$notas"; fi
