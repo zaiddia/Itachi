@@ -12,7 +12,7 @@ public static class Castellano
 {
     // Little words that lean on the next one and carry no stress of their own.
     static readonly HashSet<string> Weak = ["el", "la", "los", "las", "lo", "un", "una", "de", "del", "al", "a", "en", "con", "por", "para", "que", "y", "e", "o", "u", "se", "me", "te", "le", "les", "nos", "su", "sus", "mi", "tu", "si", "sin", "ni"];
-    static readonly Dictionary<string, string> Own = new() { ["y"] = "i", ["méxico"] = "mˈexiko", ["mexicano"] = "mexikˈano", ["mexicana"] = "mexikˈana", ["texas"] = "tˈexas", ["oaxaca"] = "waxˈaka", ["guion"] = "ɡiˈon", ["online"] = "onlˈain", ["wifi"] = "wˈifi", ["web"] = "wˈeb", ["jarvis"] = "ʤˈaɾβis", ["itachi"] = "itˈaʧi", ["render"] = "rˈendeɾ", ["clic"] = "klˈik" };
+    static readonly Dictionary<string, string> Own = new() { ["y"] = "i", ["méxico"] = "mˈexiko", ["mexicano"] = "mexikˈano", ["mexicana"] = "mexikˈana", ["texas"] = "tˈexas", ["oaxaca"] = "waxˈaka", ["guion"] = "ɡiˈon", ["online"] = "onlˈain", ["wifi"] = "wˈifi", ["web"] = "wˈeb", ["jarvis"] = "ʤˈaɾβis", ["itachi"] = "itˈaʧi", ["render"] = "rˈendeɾ", ["clic"] = "klˈik", ["app"] = "ˈap", ["apps"] = "ˈaps", ["chrome"] = "kɾˈom" };
     static readonly Dictionary<char, string> Letters = new() { ['a'] = "a", ['b'] = "be", ['c'] = "se", ['d'] = "de", ['e'] = "e", ['f'] = "ˈefe", ['g'] = "xe", ['h'] = "ˈaʧe", ['i'] = "i", ['j'] = "xˈota", ['k'] = "ka", ['l'] = "ˈele", ['m'] = "ˈeme", ['n'] = "ˈene", ['ñ'] = "ˈeɲe", ['o'] = "o", ['p'] = "pe", ['q'] = "ku", ['r'] = "ˈere", ['s'] = "ˈese", ['t'] = "te", ['u'] = "u", ['v'] = "be", ['w'] = "dˈoβleβe", ['x'] = "ˈekis", ['y'] = "ʝe", ['z'] = "sˈeta" };
 
     static readonly HashSet<string> English = ["youtube", "chrome", "netflix", "google", "gemini", "claude", "openai", "iphone", "android", "apple", "samsung", "microsoft", "discord", "instagram", "facebook", "streaming", "gaming", "live", "podcast", "premiere", "edge", "excel", "drive", "resolve", "mouse", "software", "hardware", "gameplay", "trailer", "single", "remix", "score", "code"], Ours = ["reloj", "club", "internet", "robot", "chat", "bot", "blog", "clip", "test", "bit", "chip", "set", "kilo", "kilos", "kilómetro", "kiosco", "karate", "coñac", "zinc", "tic", "rock", "pop", "nick", "spot", "sandwich", "perro"];
@@ -37,6 +37,7 @@ public static class Castellano
             char c = s[i], n = At(i + 1); void C(string x, int skip = 0) { p.Add((x, false, false)); i += skip; }
             switch (c)
             {
+                case var d when d == n && d is not ('l' or 'r' or 'c') && !Vowel(d): break;
                 case 'c' when n == 'h': C("ʧ", 1); break; case 'c': C(Soft(n) ? "s" : "k"); break; case 'l' when n == 'l': C("ʝ", 1); break; case 'l': C("l"); break;
                 case 'r' when n == 'r': C("r", 1); break; case 'r': C(i == 0 || At(i - 1) is 'n' or 'l' or 's' ? "r" : "ɾ"); break;
                 case 'q': C("k", n == 'u' ? 1 : 0); break; case 'g' when n == 'u' && Soft(At(i + 2)): C(Lenis("ɡ", "ɣ"), 1); break; case 'g' when n == 'ü': C(Lenis("ɡ", "ɣ") + "w", 1); break; case 'g': C(Soft(n) ? "x" : Lenis("ɡ", "ɣ")); break;
@@ -101,7 +102,7 @@ public static class Castellano
         t = Regex.Replace(t, @"\d[\d.,]*\d(?!\w)|\d+", m =>
         {
             var s = Number(m.Value); var next = Regex.Match(t[(m.Index + m.Length)..], @"^\s+(\p{L}+)"); // "1 hora" is "una hora", "21 días" is "veintiún días"
-            return " " + (s.EndsWith("uno") && next.Success && !Regex.IsMatch(next.Groups[1].Value, "^(de|en|y|a|por|punto|para|con|del|o|que|más|entre|igual)$", I) ? Regex.IsMatch(next.Groups[1].Value, "(?:as?|ción|ciones|dad|dades)$") && !Regex.IsMatch(next.Groups[1].Value, "^(días?|programas?|problemas?|temas?|gigas|megas|teras)$", I) ? s[..^1] + "a" : Short(s) : s) + " ";
+            return " " + (s.EndsWith("uno") && next.Success && !Regex.IsMatch(next.Groups[1].Value, "^(de|en|y|a|por|punto|para|con|del|o|que|más|entre|igual|hoy|ayer|ahora|mañana|esta|este|es|son|está|están|se|ya|si|no|pero|porque|y|en)$", I) ? Regex.IsMatch(next.Groups[1].Value, "(?:as?|ción|ciones|dad|dades)$") && !Regex.IsMatch(next.Groups[1].Value, "^(días?|programas?|problemas?|temas?|gigas|megas|teras)$", I) ? s[..^1] + "a" : Short(s) : s) + " ";
         });
         t = Regex.Replace(t, @"(?<=\p{Ll})-(?=\p{L})", " "); return Regex.Replace(Regex.Replace(t, @"[ \t]+", " "), @"\s+([.,;:!?])", "$1").Trim();
     }

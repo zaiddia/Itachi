@@ -12,4 +12,6 @@ jobs:
       - shell: bash
         run: bash scripts/get-models.sh small
       - shell: bash
+        run: choco install ffmpeg -y --no-progress | tail -2 && ffmpeg -version | head -1
+      - shell: bash
         run: dotnet test tests/Itachi.Tests -c Release --nologo --blame-hang-timeout 4m --logger "console;verbosity=normal"

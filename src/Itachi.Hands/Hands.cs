@@ -259,8 +259,9 @@ public sealed partial class HandsService(IPointer? pointer = null)
     {
         var q = Match.Norm(app); if (Nick.TryGetValue(q, out var full)) q = full;
         if (Desk.Find(q) is { } up && Match.Score(q, Desk.Name(up)) >= .9) { var ok = await Desk.Focus(up.Handle, c); return new(ok, ok ? $"{Desk.Name(up)} está al frente." : $"{Desk.Name(up)} está abierto, pero Windows no me dejó traerlo al frente.", ok, new { up.Title, already = true }); }
-        var hits = (await Task.Run(Apps, c)).Where(a => !a.Name.Contains("uninstall", StringComparison.OrdinalIgnoreCase)).Select(a => (a, s: Match.Score(q, a.Name))).Where(x => x.s >= .74).OrderByDescending(x => x.s).ThenBy(x => x.a.Name.Length).ToList();
-        if (hits.Count == 0 && Twin.TryGetValue(q, out var twin) && twin != q && !app.StartsWith('\u200b')) return await Open("\u200b" + twin, c);
+        var all = await Task.Run(Apps, c); var hits = Named(q);
+        List<((string Name, string Id) a, double s)> Named(string want) => [.. all.Where(a => !a.Name.Contains("uninstall", StringComparison.OrdinalIgnoreCase) && !a.Name.Contains("desinstalar", StringComparison.OrdinalIgnoreCase)).Select(a => (a, s: Match.Score(want, a.Name))).Where(x => x.s >= .74).OrderByDescending(x => x.s).ThenBy(x => x.a.Name.Length)];
+        if (hits.Count == 0 && Twin.TryGetValue(q, out var twin) && twin != q) hits = Named(twin);
         if (hits.Count == 0) return new(false, $"No encuentro una app llamada {app}.");
         var pick = hits[0].a; var was = Desk.All().Select(w => w.Handle).ToHashSet();
         Process.Start(new ProcessStartInfo("explorer.exe", $"shell:AppsFolder\\{pick.Id}") { UseShellExecute = false })?.Dispose();

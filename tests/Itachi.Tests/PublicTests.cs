@@ -55,7 +55,7 @@ public sealed class PublicTests : IDisposable
         Assert.Equal(4, r.Num("n")); Assert.Contains("integer", (string)_asked[1].Body!["messages"]![0]!["content"]!);
     }
 
-    [Theory] [InlineData(401, "refused the key")] [InlineData(402, "no credit")] [InlineData(404, "doesn't know that model")] [InlineData(429, "limit is reached")] [InlineData(503, "problem of its own")]
+    [Theory] [InlineData(401, "rechazó la clave")] [InlineData(402, "no queda saldo")] [InlineData(404, "no conoce ese modelo")] [InlineData(429, "llegaste a su límite")] [InlineData(503, "problema propio")]
     public async Task Refusals_are_explained_and_never_repeat_a_key(int code, string expected)
     {
         k.Secrets.Set("ai.custom", "sk-abcdef1234567890"); _answer = (c, _) => Json_(c, new { error = new { message = "Bad key sk-abcdef1234567890 given" } }, code); var e = await Assert.ThrowsAsync<InvalidOperationException>(() => k.Cloud.Try("custom", default)); Assert.Contains(expected, e.Message); Assert.DoesNotContain("abcdef", e.Message);
@@ -87,7 +87,7 @@ public sealed class PublicTests : IDisposable
     [Fact] public async Task The_original_eye_is_never_called_a_Sharingan()
     {
         Assert.Contains("Sharingan", (await k.Assistant.Ask("deep focus on", "text", false)).Text); await k.Assistant.Ask("deep focus off", "text", false); Set("eye", "original");
-        Assert.Equal("Deep focus.", (await k.Assistant.Ask("deep focus on", "text", false)).Text); Assert.True(k.Assistant.Mangekyo); await k.Assistant.Ask("deep focus off", "text", false); Assert.False(k.Assistant.Mangekyo);
+        Assert.Equal("Enfoque profundo.", (await k.Assistant.Ask("deep focus on", "text", false)).Text); Assert.True(k.Assistant.Mangekyo); await k.Assistant.Ask("deep focus off", "text", false); Assert.False(k.Assistant.Mangekyo);
     }
 
     // ---- downloads
@@ -121,7 +121,7 @@ public sealed class PublicTests : IDisposable
         p.Remove("a"); Assert.False(One(p, "a").Bool("installed")); Assert.True(One(p, "b").Bool("installed")); p.Remove("b"); Assert.False(File.Exists(Path.Combine(Paths.Models, "bin", "tool", "inner", "run.exe")));
     }
 
-    [Fact] public async Task A_file_that_is_not_the_expected_one_is_thrown_away() { var (p, file, zip) = Shop(new string('0', 64)); _answer = Files(file, zip); await p.Get("a"); Assert.Contains("isn't the file I expected", One(p, "a").Str("failed")); Assert.False(File.Exists(Path.Combine(Paths.Models, "llm", "big.bin"))); Assert.Empty(Directory.GetFiles(Path.Combine(Paths.Models, "tmp"))); }
+    [Fact] public async Task A_file_that_is_not_the_expected_one_is_thrown_away() { var (p, file, zip) = Shop(new string('0', 64)); _answer = Files(file, zip); await p.Get("a"); Assert.Contains("no es el archivo que esperaba", One(p, "a").Str("failed")); Assert.False(File.Exists(Path.Combine(Paths.Models, "llm", "big.bin"))); Assert.Empty(Directory.GetFiles(Path.Combine(Paths.Models, "tmp"))); }
 
     [Fact] public void Every_published_download_has_a_fingerprint_and_comes_from_its_publisher() { foreach (var x in Parts.Standard.SelectMany(p => p.Pieces)) { Assert.Matches("^[0-9a-f]{64}$", x.Sha256); Assert.Matches("^https://(github\\.com/(ggml-org|k2-fsa)|huggingface\\.co/(google|ggerganov))/", x.Url); Assert.True(x.Size > 1_000_000); } }
 }

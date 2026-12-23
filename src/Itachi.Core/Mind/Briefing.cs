@@ -56,7 +56,7 @@ public sealed class Briefer(Settings settings, Db db, IClock clock)
         return new("mission", [.. parts], Seconds: 24);
     }
 
-    static string? Note(Outlook? o, DateTimeOffset now) => o == null ? null : o.Late ? "Con retraso" : o.MustFinish is { } d && d - now < TimeSpan.FromDays(6) ? $"Se necesita para {Phrase.Day(d, now)}" : $"Unos {Phrase.Length(o.Task.Estimate)}";
+    static string? Note(Outlook? o, DateTimeOffset now) => o == null ? null : o.Late ? "Con retraso" : o.MustFinish is { } d && d - now < TimeSpan.FromDays(6) ? $"Se necesita para {Phrase.Day(d, now)}" : $"Cerca de {Phrase.Length(o.Task.Estimate)}";
     static string Quote(string s) => char.ToLowerInvariant(s[0]) + s[1..];
     static string Count(int n) => n switch { 2 => "Dos", 3 => "Tres", 4 => "Cuatro", _ => n.ToString() };
 

@@ -113,7 +113,7 @@ public static class Router
         ("deals", @"^(show |list )?(me )?(my )?(sponsorships?|sponsors|sponsor status|deals|collaborations|collabs)( status)?\??$|\bsponsor(s)? ka (status|kya)\b"),
         ("payments", @"^(show |list |any )?(me )?(my )?(pending |unpaid |overdue )?(payments?|invoices?)( status| pending)?\??$|\bwho owes me\b|\bmoney (owed|pending)\b|\b(paise|payment) (kab|kahan|pending|aaya)\b|(पेमेंट|पैसे)"),
         ("workspace", @"\b(prepare|set ?up|open) (my |the )?(editing |recording )?(workspace|work ?space|latest project|current project|project)\b|\b(mera )?(workspace|project) (khol|kholo|ready|taiyar)|(वर्कस्पेस|प्रोजेक्ट) (खोलो|तैयार)"),
-        ("workspace.set", @"^(set|save|remember) (my |the )?(?<stage>idea|research|script|recording|editing|thumbnail|seo|general|work)(ing)? workspace[ :,]*(to|as|is|with)?[ :]*(?<apps>.+)$"),
+        ("workspace.set", @"^(set|save|remember) (my |the )?(?<stage>idea|research|script|recording|editing|thumbnail|seo|published|scheduled|approval|analysis|general|work)(ing)? workspace[ :,]*(to|as|is|with)?[ :]*(?<apps>.+)$"),
         ("silence", @"\b(remove|cut|trim|delete) (the |all )?(silences?|pauses|dead air)\b|\bsilence (hatao|nikalo|remove karo)\b|(साइलेंस|खामोशी) (हटाओ|निकालो)"),
         ("subtitles", @"\b(transcribe|make (the )?(subtitles|captions|a transcript)|(subtitles|captions) (for|from|of)|add (subtitles|captions))\b|\b(subtitles?|captions?) (banao|bana do|nikalo)\b|(सबटाइटल|कैप्शन) (बनाओ|बना दो)"),
         ("find.recording", @"\bfind (the |my )?(latest |last )?(recording|footage|clip)\b(?<when>.*)|\b(?<when>kal|aaj) (wali|ki) recording\b|(?<when>कल|आज) (वाली|की) रिकॉर्डिंग"),

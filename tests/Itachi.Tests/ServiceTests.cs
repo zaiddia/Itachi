@@ -34,7 +34,7 @@ public class ServiceTests : IDisposable
 
     [Fact] public async Task A_phrase_can_stand_for_several_commands_and_only_for_understood_ones()
     {
-        Assert.Contains("Saved", (await Ask("when I say wrap up, remind me to back up the footage tomorrow, then quiet mode")).Text); Assert.Equal(0, _mind.Calls);
+        Assert.Contains("Guardado", (await Ask("when I say wrap up, remind me to back up the footage tomorrow, then quiet mode")).Text); Assert.Equal(0, _mind.Calls);
         var r = await Ask("wrap up"); Assert.Contains("2 steps", r.Text); Assert.Single(k.Work.All(), t => t.Title.StartsWith("Back up")); Assert.Equal("Quiet", k.Settings.Get("quiet.mode")); Assert.Equal(1, k.Workflows.Find("wrap up")!.Runs);
         foreach (var (say, expect) in new[] { ("when I say boom, fly to the moon", "don't understand"), ("when I say boom, type hunter2", "unattended"), ("when I say boom, approve", "unattended"), ("when I say stop, open chrome", "already means") }) { Assert.Contains(expect, (await Ask(say)).Text); } Assert.Single(k.Workflows.All());
         await Ask("forget the wrap up workflow"); Assert.Empty(k.Workflows.All());
@@ -42,14 +42,14 @@ public class ServiceTests : IDisposable
 
     [Fact] public async Task A_workflow_waits_for_approval_and_stops_when_something_fails()
     {
-        k.Guardian.SetGrant("app.launch", "*", "never", Origin.Owner); await Ask("when I say go live, open notepad, then remind me to check the stream"); var r = await Ask("go live"); Assert.Contains("stopped at “open notepad”", r.Text); Assert.Empty(k.Work.All()); Assert.Equal(1, k.Workflows.Find("go live")!.Failures);
+        k.Guardian.SetGrant("app.launch", "*", "never", Origin.Owner); await Ask("when I say go live, open notepad, then remind me to check the stream"); var r = await Ask("go live"); Assert.Contains("se detuvo en “open notepad”", r.Text); Assert.Empty(k.Work.All()); Assert.Equal(1, k.Workflows.Find("go live")!.Failures);
         Assert.Contains("eco", (await Ask("eco mode")).Text, StringComparison.OrdinalIgnoreCase); Assert.Equal(3, Profile.Release(k.Settings)); k.Settings.Set("mind.release", "7", Origin.Owner); Assert.Equal(7, Profile.Release(k.Settings));
     }
 
     [Fact] public void A_habit_is_noticed_only_after_three_different_days()
     {
         void Day(int d) { var at = _clock.Now.AddDays(-d); foreach (var (t, n) in new[] { ("open obs", 0), ("what time is it", 1), ("open chrome", 2) }) k.Db.Exec("INSERT INTO turns(at,who,text,lang,session) VALUES($at,'owner',$t,'en','x')", new { at = at.AddMinutes(n), t }); }
-        Day(5); Day(5); Day(3); Assert.Null(k.Workflows.Habit()); Day(1); Assert.Equal(["open obs", "open chrome"], k.Workflows.Habit()!); k.Workflows.Save("film time", ["open obs", "open chrome"]); Assert.Null(k.Workflows.Habit());
+        Day(5); Day(5); Day(3); Assert.Null(k.Workflows.Habit()); Day(1); Assert.Equal(["abre obs", "abre chrome"], k.Workflows.Habit()!); k.Workflows.Save("film time", ["abre obs", "abre chrome"]); Assert.Null(k.Workflows.Habit());
     }
 
     [Theory]
@@ -66,13 +66,13 @@ public class ServiceTests : IDisposable
     {
         await Ask("remind me to send the invoice tomorrow at 5 pm"); var t = Assert.Single(k.Work.All()); Assert.Equal(17, t.Due!.Value.LocalDateTime.Hour);
         await Ask("I finished sending the invoice"); Assert.Equal(Status.Done, k.Work.Get(t.Id)!.Status); await Ask("undo"); Assert.Equal(Status.Todo, k.Work.Get(t.Id)!.Status); await Ask("undo"); Assert.Equal(Status.Dropped, k.Work.Get(t.Id)!.Status);
-        Assert.Contains("nothing to undo", (await Ask("undo")).Text);
+        Assert.Contains("No hay nada que deshacer", (await Ask("undo")).Text);
     }
 
     [Fact] public async Task What_you_state_is_remembered_after_a_restart_and_can_be_corrected()
     {
         await Ask("my editor's name is Rohan"); k.Dispose(); k = Make(_mind); Assert.Contains("Rohan", (await Ask("what do you know about my editor")).Text);
-        Assert.Contains("It was Rohan", (await Ask("actually, my editor's name is Meera")).Text); var r = await Ask("what do you know about my editor"); Assert.Contains("Meera", r.Text); Assert.DoesNotContain("Rohan", r.Text); Assert.Equal(0, _mind.Calls);
+        Assert.Contains("Era Rohan", (await Ask("actually, my editor's name is Meera")).Text); var r = await Ask("what do you know about my editor"); Assert.Contains("Meera", r.Text); Assert.DoesNotContain("Rohan", r.Text); Assert.Equal(0, _mind.Calls);
     }
 
     [Fact] public async Task Reasoning_is_deep_only_when_the_request_needs_it()
@@ -100,17 +100,17 @@ public class ServiceTests : IDisposable
     [Fact] public async Task Pressing_needs_approval_from_a_model_and_a_yes_runs_only_that()
     {
         _mind.Use("press", new { name = "Publish" }).Say("Shall I?"); var r = await Ask("get this thing ready to go out whenever"); Assert.NotNull(r.Approval); Assert.Contains("Publish", k.Guardian.Pending()[0].Summary);
-        await Ask("no"); Assert.Empty(k.Guardian.Pending()); Assert.Contains("nothing waiting", (await Ask("approve")).Text);
+        await Ask("no"); Assert.Empty(k.Guardian.Pending()); Assert.Contains("No hay nada esperando", (await Ask("approve")).Text);
     }
 
     [Fact] public async Task An_approval_does_not_survive_a_restart_as_a_blank_cheque()
     {
-        _mind.Use("press", new { name = "Publish" }).Say("Shall I?"); await Ask("get this thing ready to go out whenever"); k.Dispose(); k = Make(_mind); Assert.Contains("before I restarted", (await Ask("yes")).Text); Assert.DoesNotContain(k.Guardian.History(), h => h.Phase is "verified" or "done-unverified");
+        _mind.Use("press", new { name = "Publish" }).Say("Shall I?"); await Ask("get this thing ready to go out whenever"); k.Dispose(); k = Make(_mind); Assert.Contains("antes de que me reiniciara", (await Ask("yes")).Text); Assert.DoesNotContain(k.Guardian.History(), h => h.Phase is "verified" or "done-unverified");
     }
 
     [Fact] public async Task Stop_interrupts_a_running_thought()
     {
-        var gate = new TaskCompletionSource(); var slow = new Slow(gate); k.Dispose(); k = Make(slow); var running = Ask("write something long and thoughtful about lenses"); await gate.Task; Assert.Equal("Stopped.", (await Ask("stop")).Text); Assert.Equal("Stopped.", (await running.WaitAsync(TimeSpan.FromSeconds(3))).Text);
+        var gate = new TaskCompletionSource(); var slow = new Slow(gate); k.Dispose(); k = Make(slow); var running = Ask("write something long and thoughtful about lenses"); await gate.Task; Assert.Equal("Me detuve.", (await Ask("stop")).Text); Assert.Equal("Me detuve.", (await running.WaitAsync(TimeSpan.FromSeconds(3))).Text);
     }
     sealed class Slow(TaskCompletionSource started) : IMind { public string Id => "slow"; public bool Private => true; public bool Available => true; public async Task<JsonElement> Chat(JsonArray m, JsonArray? t, bool d, int x, JsonNode? s, CancellationToken c) { started.TrySetResult(); await Task.Delay(-1, c); return default; } }
 
@@ -120,7 +120,7 @@ public class ServiceTests : IDisposable
         await Assert.ThrowsAnyAsync<Exception>(() => k.Cortex.Extract("read", "private mail", new { type = "object" }, privateOnly: true, default)); Assert.Equal(1, cloud.Calls);
     }
 
-    [Fact] public async Task With_no_model_it_says_so_and_commands_still_work() { _mind.Available = false; Assert.Contains("none is available", (await Ask("write me a poem about render queues")).Text); Assert.Contains("3:10 PM", (await Ask("what time is it")).Text); }
+    [Fact] public async Task With_no_model_it_says_so_and_commands_still_work() { _mind.Available = false; Assert.Contains("no hay ninguno disponible", (await Ask("write me a poem about render queues")).Text); Assert.Contains("3:10 PM", (await Ask("what time is it")).Text); }
 
     [Fact] public async Task A_repeating_model_is_stopped() { for (int i = 0; i < 12; i++) _mind.Use("plan_read", new { }); _mind.Say("Enough."); var r = await Ask("do the thing with the stuff please now"); Assert.Equal("Enough.", r.Text); Assert.Contains("already did exactly this", _mind.Saw[^1]); }
 
@@ -136,5 +136,5 @@ public class ServiceTests : IDisposable
         var keep = Media.Keep("silence_start: 0\nsilence_end: 2.0\nsilence_start: 10.0\nsilence_end: 14.0\nsilence_start: 20.0", 25); Assert.Equal(2, keep.Count); Assert.Equal(1.82, keep[0].From, 2); Assert.Equal(10.18, keep[0].To, 2); Assert.Equal(13.82, keep[1].From, 2); Assert.Equal(20.18, keep[1].To, 2); Assert.Equal((0, 25), Assert.Single(Media.Keep("", 25)));
     }
 
-    [Fact] public async Task Capacity_is_answered_by_planning() { await Ask("new video: building a local agent, Monday"); var n = k.Work.All().Count; var r = await Ask("can I take a sponsorship due tomorrow"); Assert.DoesNotContain("Yes", r.Text); Assert.Equal(n, k.Work.All().Count); Assert.StartsWith("Yes", (await Ask("can I take a sponsorship due January 20")).Text); }
+    [Fact] public async Task Capacity_is_answered_by_planning() { await Ask("new video: building a local agent, Monday"); var n = k.Work.All().Count; var r = await Ask("can I take a sponsorship due tomorrow"); Assert.DoesNotContain("Sí.", r.Text); Assert.Equal(n, k.Work.All().Count); Assert.StartsWith("Sí.", (await Ask("can I take a sponsorship due January 20")).Text); }
 }

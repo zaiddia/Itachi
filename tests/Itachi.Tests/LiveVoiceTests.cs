@@ -95,7 +95,7 @@ public class LiveVoiceTests : IDisposable
     {
         g.Script = async (w, _) => await FakeGemini.Send(w, new { toolCall = new { functionCalls = new object[] { new { id = "1", name = "task_add", args = new { title = "Buy a lens" } }, new { id = "2", name = "press", args = new { name = "Publish" } }, new { id = "3", name = "itachi", args = new { sentence = "approve" } } } } });
         await v.Listen(); string? R(string id) { lock (g.Got) return g.Got.Where(m => m.TryGetProperty("toolResponse", out _)).SelectMany(m => m.GetProperty("toolResponse").GetProperty("functionResponses").EnumerateArray()).Where(r => r.Str("id") == id).Select(r => r.GetProperty("response").Str("result")).FirstOrDefault(); }
-        await Until(() => R("1") != null && R("2") != null && R("3") != null, "three answers"); Assert.Contains("Added", R("1")); Assert.Contains("approval", R("2")); Assert.Contains("other tools", R("3")); Assert.Single(k.Guardian.Pending()); Assert.Contains(k.Guardian.History(), h => h.Capability == "task.write" && h.Origin == Origin.Model);
+        await Until(() => R("1") != null && R("2") != null && R("3") != null, "three answers"); Assert.Contains("Agregué", R("1")); Assert.Contains("approval", R("2")); Assert.Contains("other tools", R("3")); Assert.Single(k.Guardian.Pending()); Assert.Contains(k.Guardian.History(), h => h.Capability == "task.write" && h.Origin == Origin.Model);
     }
 
     [Fact] public async Task The_owners_own_words_can_decline_and_stop()
@@ -146,13 +146,13 @@ public class LiveVoiceTests : IDisposable
 
     [Fact] public async Task When_the_allowance_is_gone_it_says_so_and_stays_local()
     {
-        g.Refuse = HttpStatusCode.TooManyRequests; await v.Listen(); Assert.Equal("local", v.Provider); Assert.Contains("allowance", Json.Write(v.Status())); Assert.Equal(Talk.Listening, v.State); Assert.Equal(0, k.Usage.Requests("gemini-live"));
+        g.Refuse = HttpStatusCode.TooManyRequests; await v.Listen(); Assert.Equal("local", v.Provider); Assert.Contains("uso gratuito", Json.Write(v.Status())); Assert.Equal(Talk.Listening, v.State); Assert.Equal(0, k.Usage.Requests("gemini-live"));
     }
 
     [Fact] public async Task Without_a_key_nothing_is_sent_anywhere() { k.Secrets.Remove("gemini"); await v.Listen(); Assert.Equal("local", v.Provider); Assert.Equal(0, g.Connections); await v.Listen(); Assert.False(_mic.Running); }
 
     [Fact] public async Task A_voice_yes_cannot_approve_something_irreversible()
     {
-        await k.Assistant.Act("mail.send", new { to = "a@b.c" }, "Send the reply", "t", _ => Task.FromResult(new Outcome(true, "sent", true)), "en", Origin.Model); Assert.Contains("on screen", (await k.Assistant.Ask("approve", "voice", false)).Text); Assert.Single(k.Guardian.Pending()); Assert.Equal("sent", (await k.Assistant.Ask("approve", "typed", false)).Text);
+        await k.Assistant.Act("mail.send", new { to = "a@b.c" }, "Send the reply", "t", _ => Task.FromResult(new Outcome(true, "sent", true)), "en", Origin.Model); Assert.Contains("en pantalla", (await k.Assistant.Ask("approve", "voice", false)).Text); Assert.Single(k.Guardian.Pending()); Assert.Equal("sent", (await k.Assistant.Ask("approve", "typed", false)).Text);
     }
 }

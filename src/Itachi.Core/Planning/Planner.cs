@@ -174,7 +174,7 @@ public sealed class Predictor(Memory memory)
             var over = TimeSpan.FromMinutes(-chain.SlackMinutes!.Value);
             found.Add(new($"late:{chain.Task.Id}", chain.Task.Hard || (chain.Task.Due - now) < TimeSpan.FromDays(2) ? Severity.Urgent : Severity.Attention,
                 $"{project ?? chain.Task.Title} va camino a no cumplir su fecha, {When(chain.Task.Due!.Value, now)}.",
-                $"Queda trabajo por {Phrase.Length(upstream.Where(o => o.Task.Actor == Actor.Owner).Sum(o => o.Task.Estimate) is var m and > 0 ? m : chain.Task.Estimate)} y se pasa por {Phrase.Length(over.TotalMinutes)} de tiempo de trabajo.",
+                $"Quedan cerca de {Phrase.Length(upstream.Where(o => o.Task.Actor == Actor.Owner).Sum(o => o.Task.Estimate) is var m and > 0 ? m : chain.Task.Estimate)} de trabajo, y se pasa por {Phrase.Length(over.TotalMinutes)}.",
                 next.MustStart, [.. upstream.Where(o => o.Late).Select(o => o.Task.Title)],
                 flexible != null ? $"Mueve “{flexible.Task.Title}” para después y empieza con “{next.Task.Title}”." : $"Empieza “{next.Task.Title}” ahora, o pide una fecha posterior.",
                 flexible != null ? "Puedo reacomodar el trabajo flexible." : chain.Task.Hard ? "Puedo redactar una nota para pedir más tiempo." : "Puedo mover la fecha.", next.Task.Actor == Actor.Owner ? next.Task.Title : null));

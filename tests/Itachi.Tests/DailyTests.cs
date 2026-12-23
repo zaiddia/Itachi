@@ -30,7 +30,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task A_timer_rings_once_and_can_be_listed_cancelled_and_undone()
     {
         var r = await Ask("set a timer for 10 minutes"); Assert.True(r.Ok, r.Text); Assert.Contains("10 min", r.Text); Assert.Single(k.Reminders.Waiting()); Assert.Empty(k.Work.All());
-        Assert.Contains("Timer", (await Ask("what reminders do I have")).Text); await k.Reminders.Due(); Assert.Single(k.Reminders.Waiting());
+        Assert.Contains("Temporizador", (await Ask("what reminders do I have")).Text); await k.Reminders.Due(); Assert.Single(k.Reminders.Waiting());
         _clock.Now += TimeSpan.FromMinutes(10.1); await k.Reminders.Due(); Assert.Empty(k.Reminders.Waiting()); Assert.Single(k.Events.Recent("reminder.due", 10)); await k.Reminders.Due(); Assert.Single(k.Events.Recent("reminder.due", 10));
         await Ask("set a timer for 5 minutes"); await Ask("undo"); Assert.Empty(k.Reminders.Waiting()); await Ask("set a timer for 5 minutes"); await Ask("cancel the timer"); Assert.Empty(k.Reminders.Waiting()); Assert.Equal(0, _mind.Calls);
     }
@@ -60,7 +60,7 @@ public class DailyTests : IDisposable
 
     [Fact] public async Task After_a_failed_step_the_rest_waits_for_continue()
     {
-        k.Guardian.SetGrant("app.launch", "*", "never", Origin.Owner); var r = await Ask("open notepad and set a timer for 10 minutes"); Assert.False(r.Ok); Assert.Contains("continue", r.Text); Assert.Empty(k.Reminders.Waiting());
+        k.Guardian.SetGrant("app.launch", "*", "never", Origin.Owner); var r = await Ask("open notepad and set a timer for 10 minutes"); Assert.False(r.Ok); Assert.Contains("continúa", r.Text); Assert.Empty(k.Reminders.Waiting());
         await Ask("continue"); Assert.Single(k.Reminders.Waiting()); Assert.Contains("Nothing was left", (await Ask("continue")).Text);
     }
 
@@ -77,7 +77,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task Files_are_found_by_name_in_the_owners_folders_only()
     {
         var home = Path.Combine(_dir, "home"); Directory.CreateDirectory(Path.Combine(home, "sub")); k.Settings.Set("files.folders", home, Origin.Owner); File.WriteAllText(Path.Combine(home, "sponsor invoice.pdf"), "x"); File.WriteAllText(Path.Combine(home, "sub", "holiday plan.txt"), "x"); File.WriteAllText(Path.Combine(_dir, "sponsor invoice outside.pdf"), "x");
-        var r = await Ask("find the file sponsor invoice"); Assert.Contains("sponsor invoice.pdf", r.Text); Assert.DoesNotContain("outside", r.Text); Assert.Contains("can't find", (await Ask("find the file tax return 2019")).Text);
+        var r = await Ask("find the file sponsor invoice"); Assert.Contains("sponsor invoice.pdf", r.Text); Assert.DoesNotContain("outside", r.Text); Assert.Contains("No encuentro", (await Ask("find the file tax return 2019")).Text);
         var t = Tools.For(k, k.Assistant, "x", "en", new Run(), (_, _) => { }, _ => { }).First(x => x.Name == "file_open"); string[] no = [Path.Combine(_dir, "sponsor invoice outside.pdf"), Path.Combine(home, "..", "sponsor invoice outside.pdf"), home + "2\\x.pdf"];
         foreach (var p in no) Assert.Contains("only open files from", await t.Run(Json.Read<System.Text.Json.JsonElement>(Json.Write(new { path = p })), default)); Assert.Contains("run code", await t.Run(Json.Read<System.Text.Json.JsonElement>(Json.Write(new { path = Path.Combine(home, "x.exe") })), default));
     }
@@ -98,18 +98,18 @@ public class DailyTests : IDisposable
         var ticket = await Find(new { name = "railway ticket", kind = "pdf" }); Assert.Contains("DOC-20261201", ticket); Assert.Contains("first page", ticket); Assert.Contains("holiday.jpg", await Find(new { name = "birthday", kind = "photo" })); // nothing fits, so the newest of that kind is offered
     }
 
-    [Fact] public async Task Pointing_words_need_something_to_point_at() { var r = await Ask("open the second one"); Assert.False(r.Ok); Assert.Contains("Which one", r.Text); Assert.Equal(0, _mind.Calls); }
+    [Fact] public async Task Pointing_words_need_something_to_point_at() { var r = await Ask("open the second one"); Assert.False(r.Ok); Assert.Contains("¿Cuál?", r.Text); Assert.Equal(0, _mind.Calls); }
 
     [Fact] public async Task A_city_and_a_favourite_channel_are_asked_for_rather_than_guessed()
     {
-        Assert.Contains("Which city", (await Ask("what's the weather")).Text); await Ask("my city is Pune"); Assert.Equal("Pune", k.Settings.Get("city"));
+        Assert.Contains("¿Qué ciudad?", (await Ask("what's the weather")).Text); await Ask("my city is Pune"); Assert.Equal("Pune", k.Settings.Get("city"));
         Assert.Contains("don't know your favourite", (await Ask("play the latest video from my favorite channel")).Text); await Ask("my favorite channel is MKBHD"); Assert.Equal("MKBHD", k.Settings.Get("youtube.favorite"), ignoreCase: true);
     }
 
     [Fact] public async Task What_a_window_looks_up_is_not_conversation()
     {
         for (var i = 0; i < 30; i++) await Ask("what should I do today", "screen"); Assert.Empty(k.Db.Query("SELECT id FROM turns", null, r => r.Str("id"))); await Ask("set a timer for 10 minutes");
-        _mind.Say("Yes."); await Ask("was that a good idea considering everything else"); var saw = _mind.Saw[^1]; Assert.DoesNotContain("what should I do today", saw); Assert.Contains("set a timer for 10 minutes", saw); Assert.Contains("Just done: Timer in 10", saw);
+        _mind.Say("Yes."); await Ask("was that a good idea considering everything else"); var saw = _mind.Saw[^1]; Assert.DoesNotContain("what should I do today", saw); Assert.Contains("set a timer for 10 minutes", saw); Assert.Contains("Just done: Temporizador en 10", saw);
     }
 
     [Fact] public async Task Memory_reaches_the_model_only_when_it_is_the_owners_and_stays_here()
@@ -122,7 +122,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task A_refused_action_is_never_reported_as_done()
     {
         foreach (var c in new[] { "media.pause", "volume.set" }) k.Guardian.SetGrant(c, "*", "never", Origin.Owner);
-        _mind.Use("media", new { @do = "pause" }).Say("I have paused the music for you."); var r = await Ask("this song is annoying, get rid of it"); Assert.Contains("couldn't", r.Text); Assert.DoesNotContain("paused the music", r.Text); Assert.Contains("NOT DONE", _mind.Saw[^1]);
+        _mind.Use("media", new { @do = "pause" }).Say("I have paused the music for you."); var r = await Ask("this song is annoying, get rid of it"); Assert.Contains("No pude", r.Text); Assert.DoesNotContain("paused the music", r.Text); Assert.Contains("NOT DONE", _mind.Saw[^1]);
         _mind.Use("media", new { @do = "pause" }).Say("I can't pause it, because that permission is off."); Assert.StartsWith("I can't pause it", (await Ask("this song is annoying, get rid of it please")).Text);
         _mind.Use("remind", new { about = "tea", when = "in 20 minutes" }).Use("media", new { @do = "pause" }).Say("All set."); Assert.Contains("One part didn't work", (await Ask("sort out my tea and this annoying song")).Text); Assert.Single(k.Reminders.Waiting());
     }
@@ -130,7 +130,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task A_promise_with_nothing_behind_it_is_sent_back_once()
     {
         _mind.Say("Theek hai, main aapko 6:34 PM par remind kar dunga.").Use("remind", new { about = "render check", when = "in 30 minutes" }).Say("6 baje yaad dila dunga."); await Ask("yaar mujhe thodi der mein render check karna hai, bhool na jaun"); Assert.Equal("render check", Assert.Single(k.Reminders.Waiting()).Text);
-        _mind.Say("I have set it up for you.").Say("I am setting it up, sorry, I had not done it."); Assert.Contains("haven't done that", (await Ask("get the lights in my room ready for filming")).Text);
+        _mind.Say("I have set it up for you.").Say("I am setting it up, sorry, I had not done it."); Assert.Contains("No lo he hecho", (await Ask("get the lights in my room ready for filming")).Text);
         var before = _mind.Calls; _mind.Say("I have set one reminder, for the render."); Assert.StartsWith("I have set one", (await Ask("did you do anything for me in the last while")).Text); Assert.Equal(before + 1, _mind.Calls);
         before = _mind.Calls; _mind.Say("Use a softbox. It will open up the shadows."); await Ask("suggest one light for a tiny dark room"); Assert.Equal(before + 1, _mind.Calls);
     }
@@ -155,7 +155,7 @@ public class DailyTests : IDisposable
 
     [Fact] public async Task An_unfinished_thought_can_be_picked_up()
     {
-        _mind.Turns.Enqueue(_ => throw new OperationCanceledException()); var r = await Ask("compare two ways of lighting my desk for filming"); Assert.Equal("Stopped.", r.Text); _mind.Say("Use a softbox."); Assert.Equal("Use a softbox.", (await Ask("continue")).Text); Assert.Contains("lighting my desk", _mind.Saw[^1]);
+        _mind.Turns.Enqueue(_ => throw new OperationCanceledException()); var r = await Ask("compare two ways of lighting my desk for filming"); Assert.Equal("Me detuve.", r.Text); _mind.Say("Use a softbox."); Assert.Equal("Use a softbox.", (await Ask("continue")).Text); Assert.Contains("lighting my desk", _mind.Saw[^1]);
     }
 
     [Fact] public void A_channel_feed_is_read_newest_first_and_marks_shorts()

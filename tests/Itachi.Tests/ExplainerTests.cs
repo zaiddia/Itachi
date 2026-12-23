@@ -29,14 +29,14 @@ public class ExplainerTests : IDisposable
     [Fact] public void Only_what_the_page_says_about_that_one_member_is_taken()
     {
         var f = Topic.Build("zed 5060", "Zed 50 series", Family)!; var all = string.Join("\n", f.Guide.Tabs.SelectMany(t => t.Cards).Select(c => c.Label + "|" + c.Text));
-        Assert.Contains("Release date|19 May 2025", all); Assert.Contains("Die size|181 mm²", all); Assert.Contains("Memory: Size|8 GB", all); Assert.Contains("Memory: Processing|28", all); Assert.Contains("Power|145 W", all); Assert.Contains("fair choice", all); Assert.Equal("Part of Zed 50 series", f.Guide.Line);
+        Assert.Contains("Release date|19 May 2025", all); Assert.Contains("Die size|181 mm²", all); Assert.Contains("Memory: Size|8 GB", all); Assert.Contains("Memory: Processing|28", all); Assert.Contains("Power|145 W", all); Assert.Contains("fair choice", all); Assert.Equal("Parte de Zed 50 series", f.Guide.Line);
         Assert.DoesNotContain("16 Apr", all); Assert.DoesNotContain("great deal of memory", all); Assert.DoesNotContain("N/A", all); Assert.DoesNotContain("Nothing here", all); Assert.DoesNotContain("[3]", all);
     }
 
     [Fact] public void A_whole_article_becomes_an_overview_and_its_own_chapters()
     {
         var f = Topic.Build("tower", "Tower", """<table class="infobox"><tr><th>Height</th><td>73 m</td></tr><tr><th>Website</th><td>example.org</td></tr></table><p>The Tower (pronounced (oddly) so) is a tall building that stands beside a river in a city.</p><h2>History</h2><p>It was finished after many years of work by a very large number of people.</p><h2>See also</h2><p>Some other towers that are similar to this one in several ways.</p>""")!;
-        Assert.Equal(["Overview", "History"], f.Guide.Tabs.Select(t => t.Name)); Assert.Equal("The Tower is a tall building that stands beside a river in a city.", f.Guide.Tabs[0].Cards[0].Text); Assert.Equal(new GuideCard("Height", "73 m"), f.Guide.Tabs[0].Cards[1]); Assert.Equal(2, f.Guide.Tabs[0].Cards.Length);
+        Assert.Equal(["Resumen", "History"], f.Guide.Tabs.Select(t => t.Name)); Assert.Equal("The Tower is a tall building that stands beside a river in a city.", f.Guide.Tabs[0].Cards[0].Text); Assert.Equal(new GuideCard("Height", "73 m"), f.Guide.Tabs[0].Cards[1]); Assert.Equal(2, f.Guide.Tabs[0].Cards.Length);
     }
 
     static readonly Guide Small = new("Tower", null, [], [new("Overview", [new("Height", "73 m"), new("Built", "1653")]), new("History", [new("", "It took many years.")])]);

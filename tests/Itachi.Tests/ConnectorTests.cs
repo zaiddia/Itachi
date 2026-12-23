@@ -90,7 +90,7 @@ public class ConnectorTests : IDisposable
 
     [Fact] public async Task Mail_is_only_ever_read_by_the_private_model()
     {
-        var cloud = new Scripted("gemini", false); using var k2 = new Kernel(_dir + "b", _clock, _ => [cloud]); k2.Secrets.Set("google.client", "c"); k2.Secrets.Set("google.refresh", "r"); k2.Secrets.Set("google.scopes", g.Scopes); var n2 = new Connectors(k2, g.Url, g.Url); g.Mail["a"] = FakeGoogle.Letter("ria@nimbus.example", "Sponsorship", Text, _clock.Now); await n2.SyncAll(true); Assert.Equal(0, cloud.Calls); Assert.Contains("waiting", Json.Write(n2.Report()));
+        var cloud = new Scripted("gemini", false); using var k2 = new Kernel(_dir + "b", _clock, _ => [cloud]); k2.Secrets.Set("google.client", "c"); k2.Secrets.Set("google.refresh", "r"); k2.Secrets.Set("google.scopes", g.Scopes); var n2 = new Connectors(k2, g.Url, g.Url); g.Mail["a"] = FakeGoogle.Letter("ria@nimbus.example", "Sponsorship", Text, _clock.Now); await n2.SyncAll(true); Assert.Equal(0, cloud.Calls); Assert.Contains("esperan", Json.Write(n2.Report()));
     }
 
     [Fact] public async Task Meetings_are_kept_free_but_declined_and_all_day_ones_are_not()
@@ -101,7 +101,7 @@ public class ConnectorTests : IDisposable
 
     [Fact] public async Task Expired_sign_in_is_reported_and_recovers()
     {
-        SignedIn(); g.Expired = true; await n.SyncAll(true); Assert.Equal("broken", n.State("calendar")); Assert.Contains("expired", Json.Write(n.Report())); Assert.Contains(k.Issues(k.Plan()), i => i.Key == "connector:calendar"); g.Expired = false; await n.SyncAll(true); Assert.Equal("connected", n.State("calendar")); Assert.DoesNotContain(k.Issues(k.Plan()), i => i.Key.StartsWith("connector:"));
+        SignedIn(); g.Expired = true; await n.SyncAll(true); Assert.Equal("broken", n.State("calendar")); Assert.Contains("venció", Json.Write(n.Report())); Assert.Contains(k.Issues(k.Plan()), i => i.Key == "connector:calendar"); g.Expired = false; await n.SyncAll(true); Assert.Equal("connected", n.State("calendar")); Assert.DoesNotContain(k.Issues(k.Plan()), i => i.Key.StartsWith("connector:"));
     }
 
     [Fact] public async Task A_rate_limit_is_respected_and_one_hiccup_is_not_an_alarm()
@@ -121,7 +121,7 @@ public class ConnectorTests : IDisposable
 
     [Fact] public async Task A_draft_cannot_smuggle_headers_and_nothing_can_send()
     {
-        SignedIn(g.Scopes + " " + GoogleAccount.Compose); g.Mail["a"] = FakeGoogle.Letter("Ria <ria@nimbus.example>", "Hello\r\nBcc: thief@evil.example", "Hi", _clock.Now); var r = await k.MoreTools.First(t => t.Name == "mail_draft").Run(Json.Element(new { reply_to = "a", body = "Thanks!\nBcc: no" }), default); Assert.Contains("Nothing has been sent", r);
+        SignedIn(g.Scopes + " " + GoogleAccount.Compose); g.Mail["a"] = FakeGoogle.Letter("Ria <ria@nimbus.example>", "Hello\r\nBcc: thief@evil.example", "Hi", _clock.Now); var r = await k.MoreTools.First(t => t.Name == "mail_draft").Run(Json.Element(new { reply_to = "a", body = "Thanks!\nBcc: no" }), default); Assert.Contains("No se envió nada", r);
         var raw = Json.Read<JsonElement>(g.Got.Last(x => x.Path.EndsWith("/drafts")).Body).GetProperty("message").Str("raw")!.Replace('-', '+').Replace('_', '/'); var text = Encoding.UTF8.GetString(Convert.FromBase64String(raw.PadRight((raw.Length + 3) / 4 * 4, '='))); Assert.DoesNotContain(text.Split("\r\n\r\n")[0].Split("\r\n"), l => l.StartsWith("Bcc", StringComparison.OrdinalIgnoreCase)); Assert.DoesNotContain(g.Got, x => x.Path.Contains("send")); Assert.DoesNotContain(k.MoreTools, t => t.Name.Contains("send"));
     }
 
