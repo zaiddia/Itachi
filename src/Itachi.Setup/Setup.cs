@@ -85,7 +85,7 @@ static class Setup
     public static void Install(string dir, bool menu, bool desktop, bool startup, Action<int> step)
     {
         dir = Proper(dir); var need = 0L; using (var s = Payload()) using (var z = new ZipArchive(s)) need = z.Entries.Sum(e => e.Length);
-        var drive = new DriveInfo(Path.GetPathRoot(dir)); if (drive.AvailableFreeSpace < need + 200000000) throw new InvalidOperationException("No hay espacio suficiente en " + drive.Name + " ITACHI necesita unos " + (need / 1000000 + 200) + " MB.");
+        var drive = new DriveInfo(Path.GetPathRoot(dir)); if (drive.AvailableFreeSpace < need + 200000000) throw new InvalidOperationException("No hay espacio suficiente en " + drive.Name + ". ITACHI necesita unos " + (need / 1000000 + 200) + " MB.");
         var list = Path.Combine(dir, List); var before = File.Exists(list) ? File.ReadAllLines(list) : new string[0]; if (before.Length > 0) Quit(dir); Directory.CreateDirectory(dir); var root = dir.TrimEnd('\\') + "\\"; var now = new List<string>(); var done = 0L;
         // Written before the files, so that even an interrupted installation can be removed completely.
         using (var s = Payload()) using (var z = new ZipArchive(s))

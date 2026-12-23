@@ -29,6 +29,18 @@ jobs:
         run: |
           ./scripts/package.ps1
           Get-ChildItem dist/release/*.exe | ForEach-Object { "$((Get-FileHash $_).Hash)  $($_.Name)" } | Tee-Object dist/release/SHA256.txt
+      # El instalador se prueba como lo usaría una persona: se instala encima de sí mismo, se abre el núcleo, se le habla y se desinstala.
+      - name: Instalar, preguntar y desinstalar
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:ITACHI_NO_SETUP = '1'; $dir = "$env:LOCALAPPDATA\Programs\ITACHI"
+          foreach ($i in 1, 2) { $p = Start-Process (Get-Item dist/release/*.exe) '/S' -PassThru; if (-not $p.WaitForExit(120000)) { throw 'El instalador no terminó.' }; if ($p.ExitCode) { throw "El instalador devolvió $($p.ExitCode)." } }
+          $core = Start-Process "$dir\app\ItachiCore.exe" -PassThru; $cli = "$dir\app\itachi-cli.exe"; Start-Sleep 12
+          $a = & $cli ask '¿Qué hora es?'; $b = & $cli ask 'recuérdame llamar a mamá mañana a las 5'; $c = & $cli ask '¿cuánto es 15 por ciento de 200?'; "$a"; "$b"; "$c"
+          if ("$a" -notmatch 'las? \d' -or "$b" -notmatch 'Te lo recuerdo a las 5 PM de mañana: Llamar a mamá' -or "$c" -ne '30.') { throw 'Las respuestas no son las esperadas.' }
+          & $cli quit | Out-Null; Start-Sleep 3; if (-not $core.HasExited) { $core.Kill() }
+          $u = Start-Process "$dir\Uninstall.exe" '/S' -PassThru; $u.WaitForExit(60000) | Out-Null; Start-Sleep 15; if (Test-Path "$dir\app\ItachiCore.exe") { throw 'Quedaron archivos del programa.' }; 'Instalación, conversación y desinstalación correctas.'
       - uses: actions/upload-artifact@v7
         with:
           name: ITACHI-instalador
