@@ -1,0 +1,15 @@
+name: Diagnostico
+on: { push: { branches: [correcciones] } }
+permissions: { contents: read }
+jobs:
+  todo:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - shell: bash
+        run: bash scripts/get-models.sh small
+      - shell: bash
+        run: dotnet test tests/Itachi.Tests -c Release --nologo --blame-hang-timeout 4m --logger "console;verbosity=normal"
