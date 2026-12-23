@@ -61,7 +61,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task After_a_failed_step_the_rest_waits_for_continue()
     {
         k.Guardian.SetGrant("app.launch", "*", "never", Origin.Owner); var r = await Ask("open notepad and set a timer for 10 minutes"); Assert.False(r.Ok); Assert.Contains("continúa", r.Text); Assert.Empty(k.Reminders.Waiting());
-        await Ask("continue"); Assert.Single(k.Reminders.Waiting()); Assert.Contains("Nothing was left", (await Ask("continue")).Text);
+        await Ask("continue"); Assert.Single(k.Reminders.Waiting()); Assert.Contains("No quedó nada", (await Ask("continue")).Text);
     }
 
     [Fact] public async Task Shutting_down_always_asks_first_whatever_was_allowed_before()
@@ -103,7 +103,7 @@ public class DailyTests : IDisposable
     [Fact] public async Task A_city_and_a_favourite_channel_are_asked_for_rather_than_guessed()
     {
         Assert.Contains("¿Qué ciudad?", (await Ask("what's the weather")).Text); await Ask("my city is Pune"); Assert.Equal("Pune", k.Settings.Get("city"));
-        Assert.Contains("don't know your favourite", (await Ask("play the latest video from my favorite channel")).Text); await Ask("my favorite channel is MKBHD"); Assert.Equal("MKBHD", k.Settings.Get("youtube.favorite"), ignoreCase: true);
+        Assert.Contains("no sé cuál es tu canal favorito", (await Ask("play the latest video from my favorite channel")).Text); await Ask("my favorite channel is MKBHD"); Assert.Equal("MKBHD", k.Settings.Get("youtube.favorite"), ignoreCase: true);
     }
 
     [Fact] public async Task What_a_window_looks_up_is_not_conversation()
@@ -124,7 +124,7 @@ public class DailyTests : IDisposable
         foreach (var c in new[] { "media.pause", "volume.set" }) k.Guardian.SetGrant(c, "*", "never", Origin.Owner);
         _mind.Use("media", new { @do = "pause" }).Say("I have paused the music for you."); var r = await Ask("this song is annoying, get rid of it"); Assert.Contains("No pude", r.Text); Assert.DoesNotContain("paused the music", r.Text); Assert.Contains("NOT DONE", _mind.Saw[^1]);
         _mind.Use("media", new { @do = "pause" }).Say("I can't pause it, because that permission is off."); Assert.StartsWith("I can't pause it", (await Ask("this song is annoying, get rid of it please")).Text);
-        _mind.Use("remind", new { about = "tea", when = "in 20 minutes" }).Use("media", new { @do = "pause" }).Say("All set."); Assert.Contains("One part didn't work", (await Ask("sort out my tea and this annoying song")).Text); Assert.Single(k.Reminders.Waiting());
+        _mind.Use("remind", new { about = "tea", when = "in 20 minutes" }).Use("media", new { @do = "pause" }).Say("All set."); Assert.Contains("Una parte no funcionó", (await Ask("sort out my tea and this annoying song")).Text); Assert.Single(k.Reminders.Waiting());
     }
 
     [Fact] public async Task A_promise_with_nothing_behind_it_is_sent_back_once()

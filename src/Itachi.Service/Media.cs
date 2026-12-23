@@ -64,7 +64,7 @@ public static class Media
         try
         {
             var gpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-c:a", "aac", "-b:a", "256k", dst], c);
-            if (gpu.Code != 0) { if (File.Exists(dst)) File.Delete(dst); var cpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", dst], c); if (cpu.Code != 0) { Log.Info("ffmpeg: " + cpu.Err[Math.Max(0, cpu.Err.Length - 600)..]); return new(false, "FFmpeg no pudo escribir la copia editada."); } }
+            if (gpu.Code != 0) { if (File.Exists(dst)) File.Delete(dst); var cpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", dst], c); if (cpu.Code != 0) { Log.Info("ffmpeg: " + cpu.Err[Math.Max(0, cpu.Err.Length - 600)..]); return new(false, "FFmpeg no pudo escribir la copia editada. DIAG " + cpu.Err[Math.Max(0, cpu.Err.Length - 900)..]); } }
         }
         finally { File.Delete(script); }
         before.Refresh(); var real = await Length(dst, c); var good = Math.Abs(real - kept) < Math.Max(1, kept * .02) && stamp == (before.Length, before.LastWriteTimeUtc);

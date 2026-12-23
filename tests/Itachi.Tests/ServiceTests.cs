@@ -35,7 +35,7 @@ public class ServiceTests : IDisposable
     [Fact] public async Task A_phrase_can_stand_for_several_commands_and_only_for_understood_ones()
     {
         Assert.Contains("Guardado", (await Ask("when I say wrap up, remind me to back up the footage tomorrow, then quiet mode")).Text); Assert.Equal(0, _mind.Calls);
-        var r = await Ask("wrap up"); Assert.Contains("2 steps", r.Text); Assert.Single(k.Work.All(), t => t.Title.StartsWith("Back up")); Assert.Equal("Quiet", k.Settings.Get("quiet.mode")); Assert.Equal(1, k.Workflows.Find("wrap up")!.Runs);
+        var r = await Ask("wrap up"); Assert.Contains("2 pasos", r.Text); Assert.Single(k.Work.All(), t => t.Title.StartsWith("Back up")); Assert.Equal("Quiet", k.Settings.Get("quiet.mode")); Assert.Equal(1, k.Workflows.Find("wrap up")!.Runs);
         foreach (var (say, expect) in new[] { ("when I say boom, fly to the moon", "don't understand"), ("when I say boom, type hunter2", "unattended"), ("when I say boom, approve", "unattended"), ("when I say stop, open chrome", "already means") }) { Assert.Contains(expect, (await Ask(say)).Text); } Assert.Single(k.Workflows.All());
         await Ask("forget the wrap up workflow"); Assert.Empty(k.Workflows.All());
     }

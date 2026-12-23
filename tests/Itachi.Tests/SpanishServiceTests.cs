@@ -30,7 +30,7 @@ public class SpanishServiceTests : IDisposable
 
     [Fact] public async Task Una_tarea_se_agrega_se_termina_y_se_deshace()
     {
-        Assert.Equal("Agregado: Editar el video, para el viernes.", (await Ask("agrega una tarea: editar el video para el viernes")).Text); var t = Assert.Single(k.Work.All());
+        Assert.Equal("Agregado: Editar el video, para el lunes.", (await Ask("agrega una tarea: editar el video para el lunes")).Text); var t = Assert.Single(k.Work.All());
         Assert.StartsWith("Hecho", (await Ask("ya terminé editar el video")).Text); Assert.Equal(Status.Done, k.Work.Get(t.Id)!.Status); Assert.StartsWith("Deshecho", (await Ask("deshaz eso")).Text); Assert.Equal(Status.Todo, k.Work.Get(t.Id)!.Status);
     }
 
