@@ -57,14 +57,17 @@ public static class Media
         // Every cut lands on a frame, so picture and sound lose exactly the same amount and cannot drift over hundreds of cuts.
         var rate = (await Run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate", "-of", "csv=p=0", file], c)).Out.Trim().Trim(',').Split('/'); if (rate.Length != 2 || !double.TryParse(rate[0], CultureInfo.InvariantCulture, out var num) || !double.TryParse(rate[1], CultureInfo.InvariantCulture, out var den) || num <= 0 || den <= 0) return new(false, "Ese archivo no tiene una imagen que pueda leer.");
         var fps = num / den; var cut = keep.Select(x => (A: Math.Round(x.From * fps), B: Math.Round(x.To * fps))).Where(x => x.B > x.A).ToList(); kept = cut.Sum(x => x.B - x.A) / fps; string S(double frame) => (frame / fps).ToString("0.000000", CultureInfo.InvariantCulture);
-        var picture = string.Join("+", cut.Select(x => $"between(n,{x.A},{x.B - 1})")); var n2 = cut.Count;
+        var picture = Sum([.. cut.Select(x => $"between(n,{x.A},{x.B - 1})")]);
+        // Recent FFmpeg refuses a long chain of additions, so they are nested in pairs: two hundred cuts are only eight deep.
+        static string Sum(string[] p) => p.Length == 1 ? p[0] : $"({Sum(p[..(p.Length / 2)])}+{Sum(p[(p.Length / 2)..])})";
+        var n2 = cut.Count;
         // FFmpeg 8.0's aselect lets everything through, so the sound is trimmed piece by piece instead.
         var sound = $"[0:a]asplit={n2}{string.Concat(cut.Select((_, i) => $"[s{i}]"))};" + string.Concat(cut.Select((x, i) => $"[s{i}]atrim=start={S(x.A)}:end={S(x.B)},asetpts=PTS-STARTPTS[p{i}];")) + string.Concat(cut.Select((_, i) => $"[p{i}]")) + $"concat=n={n2}:v=0:a=1[a]";
         var script = Path.GetTempFileName(); await File.WriteAllTextAsync(script, $"[0:v]fps={rate[0]}/{rate[1]}:start_time=0,select='{picture}',setpts=N/({rate[0]}/{rate[1]})/TB[v];{sound}", c);
         try
         {
             var gpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-c:a", "aac", "-b:a", "256k", dst], c);
-            if (gpu.Code != 0) { if (File.Exists(dst)) File.Delete(dst); var cpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", dst], c); if (cpu.Code != 0) { Log.Info("ffmpeg: " + cpu.Err[Math.Max(0, cpu.Err.Length - 600)..]); return new(false, "FFmpeg no pudo escribir la copia editada. DIAG " + cpu.Err[Math.Max(0, cpu.Err.Length - 900)..]); } }
+            if (gpu.Code != 0) { if (File.Exists(dst)) File.Delete(dst); var cpu = await Run("ffmpeg", ["-hide_banner", "-nostdin", "-n", "-i", file, "-/filter_complex", script, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "aac", "-b:a", "256k", dst], c); if (cpu.Code != 0) { Log.Info("ffmpeg: " + cpu.Err[Math.Max(0, cpu.Err.Length - 600)..]); return new(false, "FFmpeg no pudo escribir la copia editada."); } }
         }
         finally { File.Delete(script); }
         before.Refresh(); var real = await Length(dst, c); var good = Math.Abs(real - kept) < Math.Max(1, kept * .02) && stamp == (before.Length, before.LastWriteTimeUtc);
